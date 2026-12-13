@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <title>আমার ডায়েরি</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ff7a59">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ডায়েরি">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
@@ -50,18 +56,20 @@ button.ghost{background:transparent;color:var(--mut);border:2px solid var(--line
       <div><label>মাস</label><select id="fm"></select></div>
       <div><label>বছর</label><select id="fy"></select></div>
     </div>
-    <div class="row"><div style="flex:3"><label>শিরোনাম</label><input type="text" id="ft" placeholder="আজ কী হলো?"></div><div style="flex:1"><label>মন কেমন?</label><select id="fmood"><option value="">—</option><option>😊</option><option>🤩</option><option>😍</option><option>😢</option><option>😡</option><option>😴</option></select></div></div>
+    <div class="row"><div style="flex:3"><label>শিরোনাম</label><input type="text" id="ft" placeholder="শিরোনাম (না লিখলেও চলবে)"></div><div style="flex:1"><label>মন কেমন?</label><select id="fmood"><option value="">—</option><option>😊</option><option>🤩</option><option>😍</option><option>😢</option><option>😡</option><option>😴</option></select></div></div>
     <div class="row"><div><label>লেখা</label><textarea id="fx" placeholder="আজকের কথা লেখো..."></textarea></div></div>
     <div class="row">
       <div><label>🖼️ ছবি</label><input type="file" id="fi" accept="image/*" multiple></div>
       <div><label>🎬 ভিডিও</label><input type="file" id="fv" accept="video/*" multiple></div>
     </div>
+    <p class="sub" style="margin:0 0 8px;font-size:13px">লেখা না লিখে শুধু ছবি বা ভিডিও দিলেও সেভ হবে 📷🎬</p>
     <button id="save">সেভ করো</button>
     <p class="msg" id="msg"></p>
   </div>
 
   <div class="card">
     <h2>🔎 তারিখ অনুযায়ী দেখো</h2>
+    <div class="row"><div><label>📅 যেসব তারিখে স্মৃতি জমা আছে</label><select id="qh"></select></div></div>
     <div class="row">
       <div><label>তারিখ</label><select id="qd"></select></div>
       <div><label>মাস</label><select id="qm"></select></div>
@@ -79,8 +87,6 @@ button.ghost{background:transparent;color:var(--mut);border:2px solid var(--line
     </div>
     <input type="file" id="rf" accept=".json,application/json" hidden>
     <p class="msg" id="bmsg"></p>
-    <div class="row" id="themes"></div>
-    <div class="row"><input type="password" inputmode="numeric" id="pi" placeholder="নতুন পিন (খালি = পিন বন্ধ)"><button id="pin" class="ghost">🔐 পিন সেভ</button></div>
     <p class="sub" id="stats" style="font-size:14px;margin:6px 0"></p>
     <p class="sub" id="pst" style="margin:0;font-size:13px"></p>
   </div>
@@ -90,6 +96,7 @@ button.ghost{background:transparent;color:var(--mut);border:2px solid var(--line
 
 <script>
 window.claude=window.claude||{use:async n=>n==='downloads'?{save:async({filename,data})=>{const u=URL.createObjectURL(data);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return{status:'saved'}}}:null};
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 <script>
 const MONTHS=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
@@ -128,25 +135,18 @@ $('fd').value=now.getDate();$('fm').value=now.getMonth()+1;$('fy').value=cy;
 
 let favOnly=false,editId=0;
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v);return 1}catch(e){return ''}};
-const TH=[['#ff7a59','#7c5cff'],['#ff5fa2','#a855f7'],['#2bb673','#0ea5e9'],['#f59e0b','#ef4444']];
-function setTh(i){const r=document.documentElement.style;r.setProperty('--acc',TH[i][0]);r.setProperty('--acc2',TH[i][1]);LS('diary-th',i)}
-TH.forEach((t,i)=>{const b=document.createElement('button');b.style.cssText=`flex:0 0 38px;height:38px;padding:0;border-radius:50%;background:linear-gradient(135deg,${t[0]},${t[1]})`;b.title='রঙ';b.onclick=()=>setTh(i);$('themes').appendChild(b)});
-if(LS('diary-th'))setTh(+LS('diary-th'));
 function zoom(u){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:8;background:#000d;display:flex;align-items:center;justify-content:center';o.innerHTML='<img src="'+u+'" style="max-width:100%;max-height:100%">';o.onclick=()=>o.remove();document.body.appendChild(o)}
-function lockUI(){const p=LS('diary-pin');if(!p)return;
-  const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:9;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px';
-  o.innerHTML='<div style="font-size:48px">🔐</div><div>পিন দাও</div><input type="password" inputmode="numeric" id="lp" style="width:160px;text-align:center"><button id="lb">খোলো</button><div id="le" class="msg"></div>';
-  document.body.appendChild(o);
-  const go=()=>{if($('lp').value===p)o.remove();else{$('le').textContent='ভুল পিন';$('lp').value=''}};
-  $('lb').onclick=go;$('lp').onkeydown=e=>{if(e.key==='Enter')go()}}
-$('pin').onclick=()=>{const v=$('pi').value.trim();$('pi').value='';
-  bm(LS('diary-pin',v)?(v?'পিন সেভ হয়েছে 🔐 (সাধারণ লুকোনোর জন্য, ব্যাংকের মতো সুরক্ষা নয়)':'পিন বন্ধ করা হয়েছে'):'এই ব্রাউজারে পিন সেভ করা গেল না।')};
-function stats(){let im=0,vi=0;entries.forEach(e=>(e.files||[]).forEach(f=>f.type.startsWith('video/')?vi++:im++));
+function hist(){const c={};entries.forEach(e=>{const k=e.y+'-'+e.m+'-'+e.d;c[k]=(c[k]||0)+1});
+  const ks=Object.keys(c).sort((a,b)=>{const x=a.split('-').map(Number),y=b.split('-').map(Number);return(y[0]-x[0])||(y[1]-x[1])||(y[2]-x[2])});
+  const cur=$('qy').value+'-'+$('qm').value+'-'+$('qd').value;
+  $('qh').innerHTML='<option value="">— তারিখ বেছে নাও —</option>'+ks.map(k=>{const[y,m,d]=k.split('-');return`<option value="${k}">${bn(d)} ${MONTHS[m-1]} ${bn(y)} (${bn(c[k])}টা)</option>`}).join('');
+  $('qh').value=c[cur]?cur:''}
+$('qh').onchange=()=>{const v=$('qh').value;if(!v)return;const[y,m,d]=v.split('-');$('qy').value=y;$('qm').value=m;$('qd').value=d;render()};
+function stats(){hist();let im=0,vi=0;entries.forEach(e=>(e.files||[]).forEach(f=>f.type.startsWith('video/')?vi++:im++));
   const dn=new Set(entries.map(e=>e.y+'-'+e.m+'-'+e.d)).size;
   $('stats').textContent=`📊 মোট ${bn(entries.length)}টা পাতা · ${bn(im)}টা ছবি · ${bn(vi)}টা ভিডিও · ${bn(dn)} দিন লেখা`}
 $('qs').oninput=()=>render();
 $('qf').onclick=()=>{favOnly=!favOnly;$('qf').textContent=favOnly?'⭐ শুধু প্রিয়':'⭐ প্রিয়';render()};
-lockUI();
 
 function render(){
   const d=$('qd').value,m=$('qm').value,y=$('qy').value,q=$('qs').value.trim().toLowerCase();
@@ -166,7 +166,7 @@ function render(){
       const $q=x=>c.querySelector(x);$q('.et').value=e.title||'';$q('.ex').value=e.text||'';
       $q('.es').onclick=async()=>{e.title=$q('.et').value.trim();e.text=$q('.ex').value.trim();await dbPut(e);editId=0;render()};
       $q('.ec').onclick=()=>{editId=0;render()};box.appendChild(c);return}
-    const t=document.createElement('h3');t.textContent=(e.mood?e.mood+' ':'')+(e.title||'(শিরোনাম নেই)');c.appendChild(t);
+    const t=document.createElement('h3');t.textContent=(e.mood?e.mood+' ':'')+(e.title||(e.files&&e.files.length&&!e.text?'':'(শিরোনাম নেই)'));c.appendChild(t);
     if(e.text){const p=document.createElement('p');p.textContent=e.text;c.appendChild(p)}
     if(e.files&&e.files.length){
       const g=document.createElement('div');g.className='media';
