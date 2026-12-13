@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>আমার ডায়েরি</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#fff8ec;--card:#ffffff;--ink:#3a2f4a;--mut:#7a6f88;--acc:#ff7a59;--acc2:#7c5cff;--line:#f0e2c8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1a26;--card:#2a2536;--ink:#f3eefc;--mut:#b2a8c4;--acc:#ff8f70;--acc2:#a28bff;--line:#3d3650;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d1a26;--card:#2a2536;--ink:#f3eefc;--mut:#b2a8c4;--acc:#ff8f70;--acc2:#a28bff;--line:#3d3650;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:680px;margin:0 auto;padding:16px}
+h1{margin:4px 0 2px;font-size:28px}
+.sub{color:var(--mut);margin:0 0 14px}
+.card{background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:14px;margin-bottom:16px}
+h2{font-size:18px;margin:0 0 10px;color:var(--acc2)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.row>*{flex:1;min-width:90px}
+label{font-size:13px;color:var(--mut);display:block;margin-bottom:2px}
+select,input[type=text],input[type=password],textarea{width:100%;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:90px;resize:vertical}
+input[type=file]{width:100%;font:inherit;color:var(--mut);font-size:13px}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:11px 18px;background:var(--acc);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--mut);border:2px solid var(--line);padding:6px 12px;font-size:13px}
+.msg{color:var(--acc);font-size:14px;min-height:20px;margin:6px 0 0}
+.dh{font-weight:700;color:var(--acc2);margin:18px 0 6px;font-size:17px}
+.entry h3{margin:0 0 4px}
+.entry p{margin:0 0 8px;white-space:pre-wrap}
+.media{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:8px}
+.media img,.media video{width:100%;border-radius:12px;max-height:260px;object-fit:cover;background:#000}
+.media video{grid-column:1/-1;object-fit:contain}
+.entry input,.entry textarea{margin-bottom:8px}
+.empty{text-align:center;color:var(--mut);padding:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="ttl">📒 আমার ডায়েরি</h1>
+  <p class="sub">আজকের কথা, ছবি আর ভিডিও এখানে জমিয়ে রাখো</p>
+  <div class="row"><div><label>নাম</label><input type="text" id="nm" placeholder="তোমার নাম লেখো"></div></div>
+
+  <div class="card">
+    <h2>✏️ নতুন পাতা লেখো</h2>
+    <div class="row">
+      <div><label>তারিখ</label><select id="fd"></select></div>
+      <div><label>মাস</label><select id="fm"></select></div>
+      <div><label>বছর</label><select id="fy"></select></div>
+    </div>
+    <div class="row"><div style="flex:3"><label>শিরোনাম</label><input type="text" id="ft" placeholder="আজ কী হলো?"></div><div style="flex:1"><label>মন কেমন?</label><select id="fmood"><option value="">—</option><option>😊</option><option>🤩</option><option>😍</option><option>😢</option><option>😡</option><option>😴</option></select></div></div>
+    <div class="row"><div><label>লেখা</label><textarea id="fx" placeholder="আজকের কথা লেখো..."></textarea></div></div>
+    <div class="row">
+      <div><label>🖼️ ছবি</label><input type="file" id="fi" accept="image/*" multiple></div>
+      <div><label>🎬 ভিডিও</label><input type="file" id="fv" accept="video/*" multiple></div>
+    </div>
+    <button id="save">সেভ করো</button>
+    <p class="msg" id="msg"></p>
+  </div>
+
+  <div class="card">
+    <h2>🔎 তারিখ অনুযায়ী দেখো</h2>
+    <div class="row">
+      <div><label>তারিখ</label><select id="qd"></select></div>
+      <div><label>মাস</label><select id="qm"></select></div>
+      <div><label>বছর</label><select id="qy"></select></div>
+    </div>
+    <div class="row"><div style="flex:3"><input type="text" id="qs" placeholder="🔍 লেখা খুঁজো..."></div><button id="qf" class="ghost">⭐ প্রিয়</button></div>
+  </div>
+
+  <div class="card">
+    <h2>💾 ব্যাকআপ</h2>
+    <p class="sub" style="margin:0 0 10px;font-size:14px">মাসে একবার ব্যাকআপ নিয়ে Google Drive/iCloud-এ রেখে দাও। ফোন বদলালে রিস্টোর করলেই সব ফিরে পাবে।</p>
+    <div class="row">
+      <button id="bk">⬇️ ব্যাকআপ নাও</button>
+      <button id="rs" class="ghost">⬆️ রিস্টোর করো</button>
+    </div>
+    <input type="file" id="rf" accept=".json,application/json" hidden>
+    <p class="msg" id="bmsg"></p>
+    <div class="row" id="themes"></div>
+    <div class="row"><input type="password" inputmode="numeric" id="pi" placeholder="নতুন পিন (খালি = পিন বন্ধ)"><button id="pin" class="ghost">🔐 পিন সেভ</button></div>
+    <p class="sub" id="stats" style="font-size:14px;margin:6px 0"></p>
+    <p class="sub" id="pst" style="margin:0;font-size:13px"></p>
+  </div>
+
+  <div id="list"></div>
+</div>
+
+<script>
+window.claude=window.claude||{use:async n=>n==='downloads'?{save:async({filename,data})=>{const u=URL.createObjectURL(data);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return{status:'saved'}}}:null};
+</script>
+<script>
+const MONTHS=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+const bn=n=>Number(n).toLocaleString('bn-BD',{useGrouping:false});
+const $=id=>document.getElementById(id);
+let entries=[], db=null;
+
+function openDB(){return new Promise(res=>{
+  try{const r=indexedDB.open('kids-diary',1);
+    r.onupgradeneeded=()=>r.result.createObjectStore('e',{keyPath:'id'});
+    r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);
+  }catch(e){res(null)}
+})}
+function dbAll(){return new Promise(res=>{
+  if(!db)return res([]);
+  try{const q=db.transaction('e').objectStore('e').getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>res([])}catch(e){res([])}
+})}
+function dbPut(x){return new Promise(res=>{
+  if(!db)return res(false);
+  try{const t=db.transaction('e','readwrite');t.objectStore('e').put(x);t.oncomplete=()=>res(true);t.onerror=()=>res(false)}catch(e){res(false)}
+})}
+function dbDel(id){if(!db)return;try{db.transaction('e','readwrite').objectStore('e').delete(id)}catch(e){}}
+
+function fill(sel,items,all){
+  sel.innerHTML=(all?'<option value="">সব</option>':'')+items.map(i=>`<option value="${i[0]}">${i[1]}</option>`).join('');
+}
+const days=[...Array(31)].map((_,i)=>[i+1,bn(i+1)]);
+const mons=MONTHS.map((m,i)=>[i+1,m]);
+const now=new Date(), cy=now.getFullYear();
+const years=[];for(let y=cy+1;y>=cy-12;y--)years.push([y,bn(y)]);
+
+fill($('fd'),days);fill($('fm'),mons);fill($('fy'),years);
+fill($('qd'),days,1);fill($('qm'),mons,1);fill($('qy'),years,1);
+$('fd').value=now.getDate();$('fm').value=now.getMonth()+1;$('fy').value=cy;
+['qd','qm','qy'].forEach(i=>$(i).addEventListener('change',render));
+
+let favOnly=false,editId=0;
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v);return 1}catch(e){return ''}};
+const TH=[['#ff7a59','#7c5cff'],['#ff5fa2','#a855f7'],['#2bb673','#0ea5e9'],['#f59e0b','#ef4444']];
+function setTh(i){const r=document.documentElement.style;r.setProperty('--acc',TH[i][0]);r.setProperty('--acc2',TH[i][1]);LS('diary-th',i)}
+TH.forEach((t,i)=>{const b=document.createElement('button');b.style.cssText=`flex:0 0 38px;height:38px;padding:0;border-radius:50%;background:linear-gradient(135deg,${t[0]},${t[1]})`;b.title='রঙ';b.onclick=()=>setTh(i);$('themes').appendChild(b)});
+if(LS('diary-th'))setTh(+LS('diary-th'));
+function zoom(u){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:8;background:#000d;display:flex;align-items:center;justify-content:center';o.innerHTML='<img src="'+u+'" style="max-width:100%;max-height:100%">';o.onclick=()=>o.remove();document.body.appendChild(o)}
+function lockUI(){const p=LS('diary-pin');if(!p)return;
+  const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:9;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px';
+  o.innerHTML='<div style="font-size:48px">🔐</div><div>পিন দাও</div><input type="password" inputmode="numeric" id="lp" style="width:160px;text-align:center"><button id="lb">খোলো</button><div id="le" class="msg"></div>';
+  document.body.appendChild(o);
+  const go=()=>{if($('lp').value===p)o.remove();else{$('le').textContent='ভুল পিন';$('lp').value=''}};
+  $('lb').onclick=go;$('lp').onkeydown=e=>{if(e.key==='Enter')go()}}
+$('pin').onclick=()=>{const v=$('pi').value.trim();$('pi').value='';
+  bm(LS('diary-pin',v)?(v?'পিন সেভ হয়েছে 🔐 (সাধারণ লুকোনোর জন্য, ব্যাংকের মতো সুরক্ষা নয়)':'পিন বন্ধ করা হয়েছে'):'এই ব্রাউজারে পিন সেভ করা গেল না।')};
+function stats(){let im=0,vi=0;entries.forEach(e=>(e.files||[]).forEach(f=>f.type.startsWith('video/')?vi++:im++));
+  const dn=new Set(entries.map(e=>e.y+'-'+e.m+'-'+e.d)).size;
+  $('stats').textContent=`📊 মোট ${bn(entries.length)}টা পাতা · ${bn(im)}টা ছবি · ${bn(vi)}টা ভিডিও · ${bn(dn)} দিন লেখা`}
+$('qs').oninput=()=>render();
+$('qf').onclick=()=>{favOnly=!favOnly;$('qf').textContent=favOnly?'⭐ শুধু প্রিয়':'⭐ প্রিয়';render()};
+lockUI();
+
+function render(){
+  const d=$('qd').value,m=$('qm').value,y=$('qy').value,q=$('qs').value.trim().toLowerCase();
+  stats();
+  const list=entries.filter(e=>(!d||e.d==d)&&(!m||e.m==m)&&(!y||e.y==y)&&(!favOnly||e.fav)&&(!q||((e.title||'')+' '+(e.text||'')).toLowerCase().includes(q)))
+    .sort((a,b)=>(b.y-a.y)||(b.m-a.m)||(b.d-a.d)||(b.id-a.id));
+  const box=$('list');box.innerHTML='';
+  if(!d&&!m&&!y&&!q&&!favOnly){box.innerHTML='<div class="empty">👆 উপরে তারিখ, মাস বা বছর বেছে নাও, তখন লেখা, ছবি আর ভিডিও দেখাবে</div>';return}
+  if(!list.length){box.innerHTML='<div class="empty">এখনো কোনো পাতা নেই 🌈</div>';return}
+  let last='';
+  list.forEach(e=>{
+    const key=`${e.y}-${e.m}-${e.d}`;
+    if(key!==last){last=key;const h=document.createElement('div');h.className='dh';
+      h.textContent=`${bn(e.d)} ${MONTHS[e.m-1]} ${bn(e.y)}`;box.appendChild(h)}
+    const c=document.createElement('div');c.className='card entry';
+    if(e.id===editId){c.innerHTML='<input type="text" class="et" placeholder="শিরোনাম"><textarea class="ex"></textarea><div class="row"><button class="es">সেভ</button><button class="ghost ec">বাতিল</button></div>';
+      const $q=x=>c.querySelector(x);$q('.et').value=e.title||'';$q('.ex').value=e.text||'';
+      $q('.es').onclick=async()=>{e.title=$q('.et').value.trim();e.text=$q('.ex').value.trim();await dbPut(e);editId=0;render()};
+      $q('.ec').onclick=()=>{editId=0;render()};box.appendChild(c);return}
+    const t=document.createElement('h3');t.textContent=(e.mood?e.mood+' ':'')+(e.title||'(শিরোনাম নেই)');c.appendChild(t);
+    if(e.text){const p=document.createElement('p');p.textContent=e.text;c.appendChild(p)}
+    if(e.files&&e.files.length){
+      const g=document.createElement('div');g.className='media';
+      e.files.forEach(f=>{
+        const u=URL.createObjectURL(f);
+        let el;
+        if(f.type.startsWith('video/')){el=document.createElement('video');el.controls=true;el.preload='metadata';el.playsInline=true}
+        else{el=document.createElement('img');el.alt='ছবি'}
+        el.src=u;if(el.tagName==='IMG')el.onclick=()=>zoom(u);g.appendChild(el);
+      });
+      c.appendChild(g);
+    }
+    const b=document.createElement('button');b.className='ghost';b.textContent='🗑️ মুছো';
+    b.onclick=()=>{if(b.dataset.s){dbDel(e.id);entries=entries.filter(x=>x.id!==e.id);render()}else{b.dataset.s=1;b.textContent='আবার চাপলে মুছে যাবে'}};
+    const r=document.createElement('div');r.className='row';
+    const mk=(t,f)=>{const x=document.createElement('button');x.className='ghost';x.textContent=t;x.onclick=f;r.appendChild(x)};
+    mk(e.fav?'⭐ প্রিয়':'☆ প্রিয়',()=>{e.fav=!e.fav;dbPut(e);render()});
+    mk('✏️ এডিট',()=>{editId=e.id;render()});
+    r.appendChild(b);c.appendChild(r);box.appendChild(c);
+  });
+}
+
+$('save').onclick=async()=>{
+  const d=+$('fd').value,m=+$('fm').value,y=+$('fy').value;
+  const dt=new Date(y,m-1,d);
+  const msg=$('msg');
+  if(dt.getMonth()!==m-1){msg.textContent='এই তারিখটা ঠিক নেই, আবার দেখো।';return}
+  const title=$('ft').value.trim(),text=$('fx').value.trim();
+  const files=[...$('fi').files,...$('fv').files];
+  if(!title&&!text&&!files.length){msg.textContent='কিছু লেখো বা ছবি/ভিডিও দাও।';return}
+  const e={id:Date.now(),d,m,y,title,text,files,mood:$('fmood').value};
+  const ok=await dbPut(e);
+  entries.push(e);
+  msg.textContent=ok?'সেভ হয়েছে! 🎉':'পাতা যোগ হয়েছে, কিন্তু এই ব্রাউজারে সেভ করা গেল না — পেজ বন্ধ করলে হারিয়ে যাবে।';
+  $('ft').value='';$('fx').value='';$('fi').value='';$('fv').value='';$('fmood').value='';
+  $('qd').value=d;$('qm').value=m;$('qy').value=y;
+  render();
+};
+
+
+const getName=()=>{try{return localStorage.getItem('diary-name')||''}catch(e){return ''}};
+function showName(v){$('ttl').textContent=v?`📒 ${v}-এর ডায়েরি`:'📒 আমার ডায়েরি'}
+$('nm').value=getName();showName(getName());
+$('nm').oninput=()=>{const v=$('nm').value.trim();try{localStorage.setItem('diary-name',v)}catch(e){}showName(v)};
+const b64of=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej();r.readAsDataURL(f)});
+function blobOf(b64,type){const bin=atob(b64),n=bin.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type})}
+const bm=t=>{$('bmsg').textContent=t};
+
+$('bk').onclick=async()=>{
+  if(!entries.length){bm('ব্যাকআপ নেওয়ার মতো কোনো পাতা নেই।');return}
+  bm('ব্যাকআপ তৈরি হচ্ছে, একটু অপেক্ষা করো...');
+  try{
+    const dl=await claude.use('downloads');
+    if(!dl){bm('এই ভিউতে ডাউনলোড চলছে না। Claude অ্যাপ বা ব্রাউজারে লিংকটা খুলে চেষ্টা করো।');return}
+    const parts=['{"app":"kids-diary","v":1,"name":'+JSON.stringify($('nm').value.trim())+',"entries":['];
+    for(let i=0;i<entries.length;i++){
+      const e=entries[i],fs=[];
+      for(const f of (e.files||[]))fs.push({type:f.type,b64:await b64of(f)});
+      parts.push((i?',':'')+JSON.stringify({id:e.id,d:e.d,m:e.m,y:e.y,title:e.title,text:e.text,mood:e.mood||'',fav:!!e.fav,files:fs}));
+    }
+    parts.push(']}');
+    const t=new Date(),nm=`diary-backup-${t.getFullYear()}-${t.getMonth()+1}-${t.getDate()}.json`;
+    await dl.save({filename:nm,data:new Blob(parts,{type:'application/json'})});
+    bm('ব্যাকআপ সেভ হয়েছে ✅ ফাইলটা Drive/iCloud-এ রেখে দাও।');
+  }catch(err){
+    bm(err&&err.code==='declined'?'ব্যাকআপ বাতিল হয়েছে।':'ব্যাকআপ নেওয়া গেল না। আবার চেষ্টা করো।');
+  }
+};
+
+$('rs').onclick=()=>$('rf').click();
+$('rf').onchange=async()=>{
+  const f=$('rf').files[0];if(!f)return;
+  bm('রিস্টোর হচ্ছে...');
+  try{
+    const data=JSON.parse(await f.text());
+    if(data.app!=='kids-diary'||!Array.isArray(data.entries))throw 0;
+    if(data.name&&!$('nm').value.trim()){$('nm').value=data.name;$('nm').oninput()}
+    const have=new Set(entries.map(x=>x.id));let n=0;
+    for(const e of data.entries){
+      if(have.has(e.id))continue;
+      const files=(e.files||[]).map(x=>blobOf(x.b64,x.type));
+      const ne={id:e.id,d:e.d,m:e.m,y:e.y,title:e.title,text:e.text,mood:e.mood||'',fav:!!e.fav,files};
+      await dbPut(ne);entries.push(ne);n++;
+    }
+    bm(`${bn(n)}টা পাতা ফিরে এসেছে ✅`);render();
+  }catch(err){bm('এই ফাইলটা পড়া গেল না। ডায়েরির ব্যাকআপ ফাইল দাও।')}
+  $('rf').value='';
+};
+
+async function lockStorage(){
+  const el=$('pst');
+  try{
+    if(navigator.storage&&navigator.storage.persist){
+      let ok=await navigator.storage.persisted();
+      if(!ok)ok=await navigator.storage.persist();
+      el.textContent=ok?'🔒 স্টোরেজ সুরক্ষিত: ব্রাউজার নিজে থেকে ডেটা মুছবে না।':'ℹ️ ব্রাউজার স্টোরেজ লক করতে দেয়নি, তাই নিয়মিত ব্যাকআপ নাও।';
+    }
+  }catch(e){}
+}
+
+(async()=>{db=await openDB();entries=await dbAll();render();lockStorage()})();
+</script>
+</body>
+</html>
