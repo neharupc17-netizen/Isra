@@ -1,4 +1,4 @@
-আমার ডায়েরি - phone e app hisabe install korar niyom
+ইশরার ডায়েরি - phone e app hisabe install korar niyom
 ====================================================
 1. github.com e login kore New repository baniye nao (Public). Naam: diary
 2. "uploading an existing file" chapo. Zip unzip kore SOB file (index.html, manifest.webmanifest, sw.js, icon-192.png, icon-512.png) ekshathe upload koro. Commit changes chapo.

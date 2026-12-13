@@ -2,14 +2,14 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8">
-<title>আমার ডায়েরি</title>
+<title>ইশরার ডায়েরি</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ff7a59">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ডায়েরি">
+<meta name="apple-mobile-web-app-title" content="ইশরার ডায়েরি">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
@@ -40,14 +40,16 @@ button.ghost{background:transparent;color:var(--mut);border:2px solid var(--line
 .media img,.media video{width:100%;border-radius:12px;max-height:260px;object-fit:cover;background:#000}
 .media video{grid-column:1/-1;object-fit:contain}
 .entry input,.entry textarea{margin-bottom:8px}
+.dd{background:var(--card);border:2px solid var(--line);border-radius:16px;margin:10px 0;padding:2px 12px}
+.dd summary{font-weight:700;color:var(--acc2);padding:12px 0;cursor:pointer}
+.dd .card{border-style:solid;margin-bottom:12px}
 .empty{text-align:center;color:var(--mut);padding:24px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1 id="ttl">📒 আমার ডায়েরি</h1>
+  <h1>📒 ইশরার ডায়েরি</h1>
   <p class="sub">আজকের কথা, ছবি আর ভিডিও এখানে জমিয়ে রাখো</p>
-  <div class="row"><div><label>নাম</label><input type="text" id="nm" placeholder="তোমার নাম লেখো"></div></div>
 
   <div class="card">
     <h2>✏️ নতুন পাতা লেখো</h2>
@@ -133,7 +135,7 @@ fill($('qd'),days,1);fill($('qm'),mons,1);fill($('qy'),years,1);
 $('fd').value=now.getDate();$('fm').value=now.getMonth()+1;$('fy').value=cy;
 ['qd','qm','qy'].forEach(i=>$(i).addEventListener('change',render));
 
-let favOnly=false,editId=0;
+let favOnly=false,editId=0;const openKeys=new Set();
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v);return 1}catch(e){return ''}};
 function zoom(u){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:8;background:#000d;display:flex;align-items:center;justify-content:center';o.innerHTML='<img src="'+u+'" style="max-width:100%;max-height:100%">';o.onclick=()=>o.remove();document.body.appendChild(o)}
 function hist(){const c={};entries.forEach(e=>{const k=e.y+'-'+e.m+'-'+e.d;c[k]=(c[k]||0)+1});
@@ -154,18 +156,19 @@ function render(){
   const list=entries.filter(e=>(!d||e.d==d)&&(!m||e.m==m)&&(!y||e.y==y)&&(!favOnly||e.fav)&&(!q||((e.title||'')+' '+(e.text||'')).toLowerCase().includes(q)))
     .sort((a,b)=>(b.y-a.y)||(b.m-a.m)||(b.d-a.d)||(b.id-a.id));
   const box=$('list');box.innerHTML='';
-  if(!d&&!m&&!y&&!q&&!favOnly){box.innerHTML='<div class="empty">👆 উপরে তারিখ, মাস বা বছর বেছে নাও, তখন লেখা, ছবি আর ভিডিও দেখাবে</div>';return}
   if(!list.length){box.innerHTML='<div class="empty">এখনো কোনো পাতা নেই 🌈</div>';return}
-  let last='';
+  let last='',host=box;const cnt={},one=(d&&m&&y)||q||favOnly;
+  list.forEach(e=>{const k=`${e.y}-${e.m}-${e.d}`;cnt[k]=(cnt[k]||0)+1});
   list.forEach(e=>{
     const key=`${e.y}-${e.m}-${e.d}`;
-    if(key!==last){last=key;const h=document.createElement('div');h.className='dh';
-      h.textContent=`${bn(e.d)} ${MONTHS[e.m-1]} ${bn(e.y)}`;box.appendChild(h)}
+    if(key!==last){last=key;const dt=document.createElement('details');dt.className='dd';
+      const sm=document.createElement('summary');sm.textContent=`📅 ${bn(e.d)} ${MONTHS[e.m-1]} ${bn(e.y)} (${bn(cnt[key])}টা)`;dt.appendChild(sm);
+      dt.open=!!one||openKeys.has(key);dt.ontoggle=()=>{dt.open?openKeys.add(key):openKeys.delete(key)};box.appendChild(dt);host=dt}
     const c=document.createElement('div');c.className='card entry';
     if(e.id===editId){c.innerHTML='<input type="text" class="et" placeholder="শিরোনাম"><textarea class="ex"></textarea><div class="row"><button class="es">সেভ</button><button class="ghost ec">বাতিল</button></div>';
       const $q=x=>c.querySelector(x);$q('.et').value=e.title||'';$q('.ex').value=e.text||'';
       $q('.es').onclick=async()=>{e.title=$q('.et').value.trim();e.text=$q('.ex').value.trim();await dbPut(e);editId=0;render()};
-      $q('.ec').onclick=()=>{editId=0;render()};box.appendChild(c);return}
+      $q('.ec').onclick=()=>{editId=0;render()};host.appendChild(c);return}
     const t=document.createElement('h3');t.textContent=(e.mood?e.mood+' ':'')+(e.title||(e.files&&e.files.length&&!e.text?'':'(শিরোনাম নেই)'));c.appendChild(t);
     if(e.text){const p=document.createElement('p');p.textContent=e.text;c.appendChild(p)}
     if(e.files&&e.files.length){
@@ -185,7 +188,7 @@ function render(){
     const mk=(t,f)=>{const x=document.createElement('button');x.className='ghost';x.textContent=t;x.onclick=f;r.appendChild(x)};
     mk(e.fav?'⭐ প্রিয়':'☆ প্রিয়',()=>{e.fav=!e.fav;dbPut(e);render()});
     mk('✏️ এডিট',()=>{editId=e.id;render()});
-    r.appendChild(b);c.appendChild(r);box.appendChild(c);
+    r.appendChild(b);c.appendChild(r);host.appendChild(c);
   });
 }
 
@@ -207,10 +210,6 @@ $('save').onclick=async()=>{
 };
 
 
-const getName=()=>{try{return localStorage.getItem('diary-name')||''}catch(e){return ''}};
-function showName(v){$('ttl').textContent=v?`📒 ${v}-এর ডায়েরি`:'📒 আমার ডায়েরি'}
-$('nm').value=getName();showName(getName());
-$('nm').oninput=()=>{const v=$('nm').value.trim();try{localStorage.setItem('diary-name',v)}catch(e){}showName(v)};
 const b64of=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej();r.readAsDataURL(f)});
 function blobOf(b64,type){const bin=atob(b64),n=bin.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type})}
 const bm=t=>{$('bmsg').textContent=t};
@@ -221,7 +220,7 @@ $('bk').onclick=async()=>{
   try{
     const dl=await claude.use('downloads');
     if(!dl){bm('এই ভিউতে ডাউনলোড চলছে না। Claude অ্যাপ বা ব্রাউজারে লিংকটা খুলে চেষ্টা করো।');return}
-    const parts=['{"app":"kids-diary","v":1,"name":'+JSON.stringify($('nm').value.trim())+',"entries":['];
+    const parts=['{"app":"kids-diary","v":1,"entries":['];
     for(let i=0;i<entries.length;i++){
       const e=entries[i],fs=[];
       for(const f of (e.files||[]))fs.push({type:f.type,b64:await b64of(f)});
@@ -243,7 +242,6 @@ $('rf').onchange=async()=>{
   try{
     const data=JSON.parse(await f.text());
     if(data.app!=='kids-diary'||!Array.isArray(data.entries))throw 0;
-    if(data.name&&!$('nm').value.trim()){$('nm').value=data.name;$('nm').oninput()}
     const have=new Set(entries.map(x=>x.id));let n=0;
     for(const e of data.entries){
       if(have.has(e.id))continue;
